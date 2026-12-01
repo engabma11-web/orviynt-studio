@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://orviynt-studio.onrender.com/sitemap.xml
