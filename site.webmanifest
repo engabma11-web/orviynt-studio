@@ -1,0 +1,21 @@
+
+{
+  "id": "/",
+  "name": "ORVIYNT Studio",
+  "short_name": "ORVIYNT",
+  "description": "Digital design and website development studio.",
+  "lang": "en",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#09090D",
+  "theme_color": "#09090D",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
