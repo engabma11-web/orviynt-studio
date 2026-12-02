@@ -139,8 +139,11 @@ app.get("/auth/google", (req, res) => {
 app.get("/oauth2callback", async (req, res) => {
   const { code, state, error } = req.query;
   if (error) return res.status(400).send("Google authorization was not completed.");
+  const suppliedState = Buffer.from(String(state || ""));
+  const expectedState = Buffer.from(req.session?.oauthState || "");
   if (!code || !state || !req.session?.oauthState ||
-      !crypto.timingSafeEqual(Buffer.from(String(state)), Buffer.from(req.session.oauthState))) {
+      suppliedState.length !== expectedState.length ||
+      !crypto.timingSafeEqual(suppliedState, expectedState)) {
     return res.status(400).send("Invalid or expired OAuth state. Start again at /auth/google.");
   }
   try {
