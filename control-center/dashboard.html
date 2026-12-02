@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#100d19">
+  <title>ORVIYNT Control Center</title>
+  <link rel="stylesheet" href="/dashboard.css">
+  <script src="/dashboard.js" defer></script>
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <header class="topbar">
+    <a class="brand" href="/dashboard"><span class="brand-mark">O</span><span>ORVIYNT <b>CONTROL</b></span></a>
+    <div class="top-actions"><span class="status"><i></i> CONTROL CENTER</span><button id="logout" class="ghost hidden">Sign out</button></div>
+  </header>
+  <main class="shell">
+    <section id="login-panel" class="login-panel panel">
+      <div class="eyebrow">PRIVATE WORKSPACE</div>
+      <h1>Your studio,<br><span>one command center.</span></h1>
+      <p>Sign in with your private admin key to view connected Google data. The key is exchanged server-side and is not saved in the browser.</p>
+      <form id="login-form">
+        <label for="admin-key">Admin API key</label>
+        <input id="admin-key" type="password" autocomplete="current-password" required>
+        <button class="primary" type="submit">Unlock dashboard <span>↗</span></button>
+        <p id="login-error" class="error" role="alert"></p>
+      </form>
+    </section>
+
+    <section id="dashboard" class="hidden">
+      <div class="page-heading">
+        <div><div class="eyebrow">STUDIO OPERATIONS</div><h1>Control <span>Center.</span></h1><p>Live search and audience signals from your connected Google properties.</p></div>
+        <button id="refresh" class="primary compact">Refresh data ↻</button>
+      </div>
+      <div class="toolbar panel">
+        <div class="field"><label for="site">Search Console property</label><select id="site"><option value="https://orviynt-studio.onrender.com/">ORVIYNT Studio</option></select></div>
+        <div class="field"><label for="start-date">From</label><input id="start-date" type="date"></div>
+        <div class="field"><label for="end-date">To</label><input id="end-date" type="date"></div>
+        <button id="apply" class="secondary">Apply range</button>
+      </div>
+      <div id="notice" class="notice hidden"></div>
+      <div class="section-title"><div><div class="eyebrow">GOOGLE SEARCH CONSOLE</div><h2>Organic search performance</h2></div><span id="gsc-range" class="muted"></span></div>
+      <div class="metrics">
+        <article class="metric panel"><span>Clicks</span><strong id="clicks">--</strong><small>Search visits</small></article>
+        <article class="metric panel"><span>Impressions</span><strong id="impressions">--</strong><small>Search appearances</small></article>
+        <article class="metric panel"><span>Average CTR</span><strong id="ctr">--</strong><small>Click-through rate</small></article>
+        <article class="metric panel"><span>Average position</span><strong id="position">--</strong><small>Lower is better</small></article>
+      </div>
+      <div class="panel chart-panel"><div class="panel-heading"><div><h3>Search visibility</h3><p>Daily clicks and impressions</p></div><span class="legend"><i></i> Impressions <b></b> Clicks</span></div><canvas id="gsc-chart" height="220"></canvas></div>
+
+      <div class="section-title"><div><div class="eyebrow">GOOGLE ANALYTICS 4</div><h2>Audience activity</h2></div><span class="muted">Read-only</span></div>
+      <div class="panel ga-panel">
+        <div class="field"><label for="ga4-property">GA4 property</label><select id="ga4-property"><option value="">Choose a property</option></select></div>
+        <button id="load-ga4" class="secondary">Load GA4 report</button>
+      </div>
+      <div class="metrics ga-metrics">
+        <article class="metric panel"><span>Sessions</span><strong id="sessions">--</strong><small>Visits</small></article>
+        <article class="metric panel"><span>Users</span><strong id="users">--</strong><small>Total users</small></article>
+        <article class="metric panel"><span>Page views</span><strong id="pageviews">--</strong><small>Screen and page views</small></article>
+        <article class="metric panel"><span>Conversions</span><strong id="conversions">--</strong><small>Key events</small></article>
+      </div>
+      <div class="section-title"><div><div class="eyebrow">INDEXING SIGNALS</div><h2>Submitted sitemaps</h2></div></div>
+      <div class="panel table-panel"><table><thead><tr><th>Sitemap</th><th>Status</th><th>Discovered</th><th>Indexed</th><th>Errors</th></tr></thead><tbody id="sitemaps"><tr><td colspan="5" class="muted">Loading…</td></tr></tbody></table></div>
+      <footer>ORVIYNT CONTROL CENTER <span>Private operational workspace</span></footer>
+    </section>
+  </main>
+</body>
+</html>
