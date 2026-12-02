@@ -70,7 +70,6 @@ function encrypt(value) {
   const ciphertext = Buffer.concat([cipher.update(JSON.stringify(value), "utf8"), cipher.final()]);
   return [iv, cipher.getAuthTag(), ciphertext].map((part) => part.toString("base64")).join(".");
 }
-
 function decrypt(payload) {
   const [ivPart, tagPart, dataPart] = payload.split(".");
   if (!ivPart || !tagPart || !dataPart) throw new Error("Stored OAuth token payload is malformed.");
@@ -80,13 +79,9 @@ function decrypt(payload) {
     Buffer.from(ivPart, "base64"),
   );
   decipher.setAuthTag(Buffer.from(tagPart, "base64"));
-  const plaintext = Buffer.concat([
-    decipher.update(Buffer.from(dataPart, "base64")),
-    decipher.final(),
-  ]);
+  const plaintext = Buffer.concat([decipher.update(Buffer.from(dataPart, "base64")), decipher.final()]);
   return JSON.parse(plaintext.toString("utf8"));
 }
-
 async function saveTokens(tokens) {
   const result = await pool.query("SELECT encrypted_payload FROM oauth_tokens WHERE id = 1");
   const previous = result.rows[0] ? decrypt(result.rows[0].encrypted_payload) : {};
@@ -97,7 +92,6 @@ async function saveTokens(tokens) {
     [encrypt(merged)],
   );
 }
-
 async function getAuthorizedClient() {
   const result = await pool.query("SELECT encrypted_payload FROM oauth_tokens WHERE id = 1");
   if (!result.rows[0]) return null;
@@ -110,38 +104,26 @@ async function getAuthorizedClient() {
   }
   return oauth2;
 }
-
 function validDate(value) {
   return /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(`${value}T00:00:00Z`));
 }
-
 async function listSearchConsoleSites(auth) {
-  const api = google.searchconsole({ version: "v1", auth });
-  const response = await api.sites.list();
+  const response = await google.searchconsole({ version: "v1", auth }).sites.list();
   return response.data.siteEntry || [];
 }
-
 async function listSitemaps(auth, siteUrl) {
-  const api = google.searchconsole({ version: "v1", auth });
-  const response = await api.sitemaps.list({ siteUrl });
+  const response = await google.searchconsole({ version: "v1", auth }).sitemaps.list({ siteUrl });
   return response.data.sitemap || [];
 }
-
 async function getSearchConsoleAnalytics(auth, { siteUrl, startDate, endDate, dimensions = ["date"], rowLimit = 1000 }) {
   if (!siteUrl || !validDate(startDate) || !validDate(endDate) || startDate > endDate) {
     throw new Error("A siteUrl and valid ordered startDate/endDate values (YYYY-MM-DD) are required.");
   }
   const allowed = new Set(["date", "query", "page", "country", "device", "searchAppearance"]);
-  if (!dimensions.length || dimensions.some((item) => !allowed.has(item))) {
-    throw new Error("Unsupported Search Console dimension.");
-  }
-  if (!Number.isInteger(rowLimit) || rowLimit < 1 || rowLimit > 25000) {
-    throw new Error("rowLimit must be an integer from 1 to 25000.");
-  }
-  const api = google.searchconsole({ version: "v1", auth });
-  const response = await api.searchanalytics.query({
-    siteUrl,
-    requestBody: { startDate, endDate, dimensions, rowLimit, dataState: "final" },
+  if (!dimensions.length || dimensions.some((item) => !allowed.has(item))) throw new Error("Unsupported Search Console dimension.");
+  if (!Number.isInteger(rowLimit) || rowLimit < 1 || rowLimit > 25000) throw new Error("rowLimit must be an integer from 1 to 25000.");
+  const response = await google.searchconsole({ version: "v1", auth }).searchanalytics.query({
+    siteUrl, requestBody: { startDate, endDate, dimensions, rowLimit, dataState: "final" },
   });
   return {
     siteUrl, startDate, endDate, dimensions, rowLimit,
@@ -149,10 +131,8 @@ async function getSearchConsoleAnalytics(auth, { siteUrl, startDate, endDate, di
     rows: response.data.rows || [],
   };
 }
-
 async function listGa4Properties(auth) {
-  const api = google.analyticsadmin({ version: "v1beta", auth });
-  const response = await api.accountSummaries.list({ pageSize: 200 });
+  const response = await google.analyticsadmin({ version: "v1beta", auth }).accountSummaries.list({ pageSize: 200 });
   return (response.data.accountSummaries || []).flatMap((account) =>
     (account.propertySummaries || []).map((property) => ({
       propertyId: String(property.property || "").split("/").pop(),
@@ -162,53 +142,40 @@ async function listGa4Properties(auth) {
     })),
   );
 }
-
 async function getGa4Report(auth, { propertyId, startDate, endDate }) {
   if (!/^\d{5,}$/.test(String(propertyId || "")) || !validDate(startDate) || !validDate(endDate) || startDate > endDate) {
     throw new Error("A numeric GA4 propertyId and valid ordered startDate/endDate values are required.");
   }
-  const api = google.analyticsdata({ version: "v1beta", auth });
-  const response = await api.properties.runReport({
+  const response = await google.analyticsdata({ version: "v1beta", auth }).properties.runReport({
     property: `properties/${propertyId}`,
     requestBody: {
       dateRanges: [{ startDate, endDate }],
       dimensions: [{ name: "date" }],
-      metrics: [
-        { name: "sessions" },
-        { name: "totalUsers" },
-        { name: "screenPageViews" },
-        { name: "conversions" },
-      ],
+      metrics: [{ name: "sessions" }, { name: "totalUsers" }, { name: "screenPageViews" }, { name: "conversions" }],
       limit: "1000",
     },
   });
   return {
-    propertyId: String(propertyId),
-    startDate,
-    endDate,
+    propertyId: String(propertyId), startDate, endDate,
     dimensionHeaders: response.data.dimensionHeaders || [],
     metricHeaders: response.data.metricHeaders || [],
     rows: response.data.rows || [],
     totals: response.data.totals || [],
   };
 }
-
 function adminKeyMatches(value) {
   const supplied = Buffer.from(String(value || ""));
   const expected = Buffer.from(process.env.ADMIN_API_KEY);
   return supplied.length === expected.length && crypto.timingSafeEqual(supplied, expected);
 }
-
 function requireAdmin(req, res, next) {
   if (!adminKeyMatches(req.get("x-admin-key"))) return res.status(401).json({ error: "Unauthorized" });
   next();
 }
-
 function requireDashboard(req, res, next) {
   if (req.session?.dashboardAuthenticated !== true) return res.status(401).json({ error: "Dashboard login required." });
   next();
 }
-
 function requireMcpAuth(req, res, next) {
   const authorization = req.get("authorization") || "";
   const bearer = authorization.startsWith("Bearer ") ? authorization.slice(7) : "";
@@ -225,8 +192,6 @@ app.get("/health", async (_req, res) => {
     res.status(503).json({ ok: false, service: "orviynt-control-center", database: "unavailable" });
   }
 });
-
-// Browser dashboard login. The admin key is exchanged server-side and never stored in browser JavaScript.
 app.get("/dashboard", async (_req, res) => {
   res.type("html").send(await readFile(new URL("./dashboard.html", import.meta.url), "utf8"));
 });
@@ -246,28 +211,33 @@ app.get("/dashboard/api/overview", requireDashboard, async (req, res) => {
     const siteUrl = String(req.query.siteUrl || "https://orviynt-studio.onrender.com/");
     const endDate = String(req.query.endDate || new Date(Date.now() - 3 * 86400000).toISOString().slice(0, 10));
     const startDate = String(req.query.startDate || new Date(Date.parse(endDate + "T00:00:00Z") - 27 * 86400000).toISOString().slice(0, 10));
-    const [sites, sitemaps, performance, ga4Properties] = await Promise.all([
+    const [sites, sitemaps, performance] = await Promise.all([
       listSearchConsoleSites(auth),
       listSitemaps(auth, siteUrl),
       getSearchConsoleAnalytics(auth, { siteUrl, startDate, endDate, dimensions: ["date"], rowLimit: 1000 }),
-      listGa4Properties(auth),
     ]);
-    res.json({ sites, sitemaps, performance, ga4Properties });
+    let ga4Properties = [];
+    let ga4Error = null;
+    try { ga4Properties = await listGa4Properties(auth); }
+    catch (err) {
+      ga4Error = "GA4 is not ready yet. Enable Analytics Data API and Analytics Admin API, then reconnect Google at /auth/google.";
+      console.error("Dashboard GA4 property discovery failed:", err.message);
+    }
+    res.json({ sites, sitemaps, performance, ga4Properties, ga4Error });
   } catch (err) {
     console.error("Dashboard overview failed:", err.message);
-    res.status(502).json({ error: "Could not load dashboard data. Check Google access and date range." });
+    res.status(502).json({ error: "Could not load Search Console dashboard data. Check Google access and date range." });
   }
 });
 app.get("/dashboard/api/ga4-report", requireDashboard, async (req, res) => {
   try {
     const auth = await getAuthorizedClient();
     if (!auth) return res.status(409).json({ error: "Google account is not connected. Visit /auth/google." });
-    const result = await getGa4Report(auth, {
+    res.json(await getGa4Report(auth, {
       propertyId: String(req.query.propertyId || ""),
       startDate: String(req.query.startDate || ""),
       endDate: String(req.query.endDate || ""),
-    });
-    res.json(result);
+    }));
   } catch (err) {
     console.error("GA4 report failed:", err.message);
     res.status(502).json({ error: "Could not retrieve GA4 report. Check the property and Analytics access." });
@@ -277,7 +247,7 @@ app.get("/dashboard/api/ga4-report", requireDashboard, async (req, res) => {
 app.get("/auth/google", (req, res) => {
   const state = crypto.randomBytes(24).toString("hex");
   req.session.oauthState = state;
-  const url = oauth2.generateAuthUrl({
+  res.redirect(oauth2.generateAuthUrl({
     access_type: "offline",
     prompt: "consent",
     include_granted_scopes: true,
@@ -286,8 +256,7 @@ app.get("/auth/google", (req, res) => {
       "https://www.googleapis.com/auth/analytics.readonly",
     ],
     state,
-  });
-  res.redirect(url);
+  }));
 });
 app.get("/oauth2callback", async (req, res) => {
   const { code, state, error } = req.query;
@@ -310,7 +279,6 @@ app.get("/oauth2callback", async (req, res) => {
   }
 });
 
-// Private REST API protected by x-admin-key.
 app.use("/api", requireAdmin);
 app.get("/api/search-console/sites", async (_req, res) => {
   try {
@@ -335,20 +303,16 @@ app.get("/api/search-console/sitemaps", async (req, res) => {
   }
 });
 app.get("/api/search-console/analytics", async (req, res) => {
-  const dimensions = req.query.dimensions
-    ? String(req.query.dimensions).split(",").map((value) => value.trim()).filter(Boolean)
-    : ["date"];
   try {
     const auth = await getAuthorizedClient();
     if (!auth) return res.status(409).json({ error: "Google account is not connected. Visit /auth/google." });
-    const result = await getSearchConsoleAnalytics(auth, {
+    res.json(await getSearchConsoleAnalytics(auth, {
       siteUrl: String(req.query.siteUrl || ""),
       startDate: String(req.query.startDate || ""),
       endDate: String(req.query.endDate || ""),
-      dimensions,
+      dimensions: req.query.dimensions ? String(req.query.dimensions).split(",").map((v) => v.trim()).filter(Boolean) : ["date"],
       rowLimit: Number(req.query.rowLimit || 1000),
-    });
-    res.json(result);
+    }));
   } catch (err) {
     console.error("Search Console analytics failed:", err.message);
     res.status(400).json({ error: err.message || "Could not retrieve Search Console performance data." });
@@ -385,8 +349,7 @@ app.post("/api/search-console/sitemaps", async (req, res) => {
   try {
     const auth = await getAuthorizedClient();
     if (!auth) return res.status(409).json({ error: "Google account is not connected. Visit /auth/google." });
-    const api = google.searchconsole({ version: "v1", auth });
-    await api.sitemaps.submit({ siteUrl, feedpath });
+    await google.searchconsole({ version: "v1", auth }).sitemaps.submit({ siteUrl, feedpath });
     res.json({ ok: true, message: "Sitemap submission accepted by Google." });
   } catch (err) {
     console.error("Search Console sitemaps.submit failed:", err.message);
@@ -400,8 +363,7 @@ app.delete("/api/search-console/sitemaps", async (req, res) => {
   try {
     const auth = await getAuthorizedClient();
     if (!auth) return res.status(409).json({ error: "Google account is not connected. Visit /auth/google." });
-    const api = google.searchconsole({ version: "v1", auth });
-    await api.sitemaps.delete({ siteUrl, feedpath });
+    await google.searchconsole({ version: "v1", auth }).sitemaps.delete({ siteUrl, feedpath });
     res.json({ ok: true, message: "Sitemap deleted from this Search Console property." });
   } catch (err) {
     console.error("Search Console sitemaps.delete failed:", err.message);
@@ -409,7 +371,6 @@ app.delete("/api/search-console/sitemaps", async (req, res) => {
   }
 });
 
-// Streamable HTTP MCP endpoint. Read tools are separate from explicitly confirmed write tools.
 function buildMcpServer() {
   const server = new McpServer({ name: "orviynt-control-center", version: "0.2.0" });
   const textResult = (value) => ({ content: [{ type: "text", text: JSON.stringify(value, null, 2) }] });
@@ -418,47 +379,37 @@ function buildMcpServer() {
     if (!auth) throw new Error("Google account is not connected. Reconnect at /auth/google.");
     return work(auth);
   };
-
   server.tool("search_console_list_sites", "Read the Google Search Console properties available to the connected Google account.", {}, async () =>
     textResult({ sites: await withGoogle(listSearchConsoleSites) }));
   server.tool("search_console_list_sitemaps", "Read sitemap submissions for a Search Console property.", {
     siteUrl: z.string().url(),
   }, async ({ siteUrl }) => textResult({ sitemaps: await withGoogle((auth) => listSitemaps(auth, siteUrl)) }));
   server.tool("search_console_performance", "Read Search Console clicks, impressions, CTR and average position. Dimensions can include date, query, page, country or device.", {
-    siteUrl: z.string().url(),
-    startDate: z.string(),
-    endDate: z.string(),
+    siteUrl: z.string().url(), startDate: z.string(), endDate: z.string(),
     dimensions: z.array(z.enum(["date", "query", "page", "country", "device", "searchAppearance"])).default(["date"]),
     rowLimit: z.number().int().min(1).max(25000).default(1000),
   }, async (args) => textResult(await withGoogle((auth) => getSearchConsoleAnalytics(auth, args))));
   server.tool("ga4_list_properties", "List GA4 properties accessible to the connected Google account.", {}, async () =>
     textResult({ properties: await withGoogle(listGa4Properties) }));
   server.tool("ga4_report", "Read GA4 sessions, users, page views and conversions by date for a GA4 property.", {
-    propertyId: z.string().regex(/^\d{5,}$/),
-    startDate: z.string(),
-    endDate: z.string(),
+    propertyId: z.string().regex(/^\d{5,}$/), startDate: z.string(), endDate: z.string(),
   }, async (args) => textResult(await withGoogle((auth) => getGa4Report(auth, args))));
-  server.tool("search_console_submit_sitemap", "Submit a sitemap to Search Console. This changes the Google property. Only call after the user explicitly approves and set confirm to true.", {
-    siteUrl: z.string().url(),
-    feedpath: z.string().url(),
+  server.tool("search_console_submit_sitemap", "Submit a sitemap to Search Console. Only call after the user explicitly approves this exact change and sets confirm to true.", {
+    siteUrl: z.string().url(), feedpath: z.string().url(),
     confirm: z.literal(true).describe("Must be true only after the user explicitly approved this exact sitemap submission."),
   }, async ({ siteUrl, feedpath }) => textResult(await withGoogle(async (auth) => {
-    const api = google.searchconsole({ version: "v1", auth });
-    await api.sitemaps.submit({ siteUrl, feedpath });
+    await google.searchconsole({ version: "v1", auth }).sitemaps.submit({ siteUrl, feedpath });
     return { ok: true, message: "Sitemap submission accepted by Google.", siteUrl, feedpath };
   })));
-  server.tool("search_console_delete_sitemap", "Delete a sitemap submission from Search Console. This is destructive. Only call after the user explicitly approves and set confirm to true.", {
-    siteUrl: z.string().url(),
-    feedpath: z.string().url(),
+  server.tool("search_console_delete_sitemap", "Delete a sitemap submission from Search Console. Destructive. Only call after the user explicitly approves this exact change and sets confirm to true.", {
+    siteUrl: z.string().url(), feedpath: z.string().url(),
     confirm: z.literal(true).describe("Must be true only after the user explicitly approved this exact sitemap deletion."),
   }, async ({ siteUrl, feedpath }) => textResult(await withGoogle(async (auth) => {
-    const api = google.searchconsole({ version: "v1", auth });
-    await api.sitemaps.delete({ siteUrl, feedpath });
+    await google.searchconsole({ version: "v1", auth }).sitemaps.delete({ siteUrl, feedpath });
     return { ok: true, message: "Sitemap deleted from this Search Console property.", siteUrl, feedpath };
   })));
   return server;
 }
-
 app.post("/mcp", requireMcpAuth, async (req, res) => {
   const server = buildMcpServer();
   const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined });
