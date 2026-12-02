@@ -222,6 +222,62 @@ app.get("/api/search-console/sitemaps", async (req, res) => {
   }
 });
 
+app.get("/api/search-console/analytics", async (req, res) => {
+  const siteUrl = String(req.query.siteUrl || "");
+  const startDate = String(req.query.startDate || "");
+  const endDate = String(req.query.endDate || "");
+  const validDate = (value) => /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+    !Number.isNaN(Date.parse(`${value}T00:00:00Z`));
+  if (!siteUrl || !validDate(startDate) || !validDate(endDate) || startDate > endDate) {
+    return res.status(400).json({
+      error: "siteUrl, valid startDate and endDate (YYYY-MM-DD) are required; startDate must not be after endDate.",
+    });
+  }
+
+  const allowedDimensions = new Set(["date", "query", "page", "country", "device", "searchAppearance"]);
+  const dimensions = req.query.dimensions
+    ? String(req.query.dimensions).split(",").map((value) => value.trim()).filter(Boolean)
+    : ["date"];
+  if (dimensions.some((dimension) => !allowedDimensions.has(dimension))) {
+    return res.status(400).json({
+      error: "Unsupported dimension. Allowed: date, query, page, country, device, searchAppearance.",
+    });
+  }
+
+  const requestedLimit = Number(req.query.rowLimit || 1000);
+  if (!Number.isInteger(requestedLimit) || requestedLimit < 1 || requestedLimit > 25000) {
+    return res.status(400).json({ error: "rowLimit must be an integer between 1 and 25000." });
+  }
+
+  try {
+    const auth = await getAuthorizedClient();
+    if (!auth) return res.status(409).json({ error: "Google account is not connected. Visit /auth/google." });
+    const searchconsole = google.searchconsole({ version: "v1", auth });
+    const response = await searchconsole.searchanalytics.query({
+      siteUrl,
+      requestBody: {
+        startDate,
+        endDate,
+        dimensions,
+        rowLimit: requestedLimit,
+        dataState: "final",
+      },
+    });
+    res.json({
+      siteUrl,
+      startDate,
+      endDate,
+      dimensions,
+      rowLimit: requestedLimit,
+      responseAggregationType: response.data.responseAggregationType || null,
+      rows: response.data.rows || [],
+    });
+  } catch (err) {
+    console.error("Search Console searchanalytics.query failed:", err.message);
+    res.status(502).json({ error: "Could not retrieve Search Console performance data. Check property access, date range and API status." });
+  }
+});
+
 app.post("/api/search-console/sitemaps", async (req, res) => {
   const siteUrl = String(req.body?.siteUrl || "");
   const feedpath = String(req.body?.feedpath || "");
