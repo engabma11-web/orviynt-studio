@@ -1,0 +1,30 @@
+name: Control Center checks
+
+on:
+  push:
+    branches:
+      - feature/orviynt-control-center-foundation
+  pull_request:
+    paths:
+      - "control-center/**"
+      - ".github/workflows/control-center-check.yml"
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: control-center
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: control-center/package-lock.json
+      - name: Install dependencies
+        run: npm install
+      - name: Check JavaScript syntax
+        run: |
+          node --check server.js
+          node --check dashboard.js
