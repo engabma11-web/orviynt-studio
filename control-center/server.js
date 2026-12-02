@@ -3,10 +3,13 @@ import crypto from "node:crypto";
 import express from "express";
 import helmet from "helmet";
 import cookieSession from "cookie-session";
-import Database from "better-sqlite3";
+import pg from "pg";
 import { google } from "googleapis";
 
+const { Pool } = pg;
+
 const required = [
+  "DATABASE_URL",
   "COOKIE_SECRET",
   "TOKEN_ENCRYPTION_KEY",
   "GOOGLE_CLIENT_ID",
@@ -23,17 +26,32 @@ if (!/^[a-fA-F0-9]{64}$/.test(process.env.TOKEN_ENCRYPTION_KEY)) {
   throw new Error("TOKEN_ENCRYPTION_KEY must be exactly 64 hexadecimal characters.");
 }
 
+const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+  ...(process.env.DATABASE_SSL === "true"
+    ? { ssl: { rejectUnauthorized: true } }
+    : {}),
+  max: 5,
+  idleTimeoutMillis: 30_000,
+  connectionTimeoutMillis: 10_000,
+});
+
+pool.on("error", (err) => {
+  console.error("Unexpected PostgreSQL pool error:", err.message);
+});
+
+async function initializeDatabase() {
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS oauth_tokens (
+      id SMALLINT PRIMARY KEY CHECK (id = 1),
+      encrypted_payload TEXT NOT NULL,
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `);
+}
+
 const app = express();
 const port = Number(process.env.PORT || 3000);
-const db = new Database(process.env.DB_PATH || "control-center.db");
-db.pragma("journal_mode = WAL");
-db.exec(`
-  CREATE TABLE IF NOT EXISTS oauth_tokens (
-    id INTEGER PRIMARY KEY CHECK (id = 1),
-    encrypted_payload TEXT NOT NULL,
-    updated_at TEXT NOT NULL
-  )
-`);
 
 app.disable("x-powered-by");
 app.use(helmet());
@@ -64,6 +82,9 @@ function encrypt(value) {
 
 function decrypt(payload) {
   const [ivPart, tagPart, dataPart] = payload.split(".");
+  if (!ivPart || !tagPart || !dataPart) {
+    throw new Error("Stored OAuth token payload is malformed.");
+  }
   const decipher = crypto.createDecipheriv(
     "aes-256-gcm",
     Buffer.from(process.env.TOKEN_ENCRYPTION_KEY, "hex"),
@@ -77,27 +98,34 @@ function decrypt(payload) {
   return JSON.parse(plaintext.toString("utf8"));
 }
 
-function saveTokens(tokens) {
-  const existing = db.prepare("SELECT encrypted_payload FROM oauth_tokens WHERE id = 1").get();
-  const previous = existing ? decrypt(existing.encrypted_payload) : {};
+async function saveTokens(tokens) {
+  const result = await pool.query(
+    "SELECT encrypted_payload FROM oauth_tokens WHERE id = 1",
+  );
+  const previous = result.rows[0] ? decrypt(result.rows[0].encrypted_payload) : {};
   const merged = { ...previous, ...tokens };
-  db.prepare(`
-    INSERT INTO oauth_tokens (id, encrypted_payload, updated_at)
-    VALUES (1, ?, ?)
-    ON CONFLICT(id) DO UPDATE SET
-      encrypted_payload = excluded.encrypted_payload,
-      updated_at = excluded.updated_at
-  `).run(encrypt(merged), new Date().toISOString());
+  await pool.query(
+    `INSERT INTO oauth_tokens (id, encrypted_payload, updated_at)
+     VALUES (1, $1, NOW())
+     ON CONFLICT (id) DO UPDATE SET
+       encrypted_payload = EXCLUDED.encrypted_payload,
+       updated_at = NOW()`,
+    [encrypt(merged)],
+  );
 }
 
 async function getAuthorizedClient() {
-  const row = db.prepare("SELECT encrypted_payload FROM oauth_tokens WHERE id = 1").get();
-  if (!row) return null;
-  const tokens = decrypt(row.encrypted_payload);
+  const result = await pool.query(
+    "SELECT encrypted_payload FROM oauth_tokens WHERE id = 1",
+  );
+  if (!result.rows[0]) return null;
+
+  const tokens = decrypt(result.rows[0].encrypted_payload);
   oauth2.setCredentials(tokens);
+
   if (tokens.expiry_date && tokens.expiry_date <= Date.now() + 60_000 && tokens.refresh_token) {
     const refreshed = await oauth2.refreshAccessToken();
-    saveTokens(refreshed.credentials);
+    await saveTokens(refreshed.credentials);
     oauth2.setCredentials({ ...tokens, ...refreshed.credentials });
   }
   return oauth2;
@@ -119,8 +147,13 @@ app.get("/", (_req, res) => {
   res.type("text").send("ORVIYNT Control Center API is running.");
 });
 
-app.get("/health", (_req, res) => {
-  res.json({ ok: true, service: "orviynt-control-center" });
+app.get("/health", async (_req, res) => {
+  try {
+    await pool.query("SELECT 1");
+    res.json({ ok: true, service: "orviynt-control-center", database: "connected" });
+  } catch {
+    res.status(503).json({ ok: false, service: "orviynt-control-center", database: "unavailable" });
+  }
 });
 
 app.get("/auth/google", (req, res) => {
@@ -148,7 +181,7 @@ app.get("/oauth2callback", async (req, res) => {
   }
   try {
     const { tokens } = await oauth2.getToken(String(code));
-    saveTokens(tokens);
+    await saveTokens(tokens);
     req.session = null;
     res.send("Google Search Console is connected. You can close this page.");
   } catch (err) {
@@ -223,6 +256,16 @@ app.delete("/api/search-console/sitemaps", async (req, res) => {
   }
 });
 
-app.listen(port, () => {
-  console.log(`ORVIYNT Control Center listening on port ${port}`);
-});
+async function start() {
+  try {
+    await initializeDatabase();
+    app.listen(port, () => {
+      console.log(`ORVIYNT Control Center listening on port ${port}`);
+    });
+  } catch (err) {
+    console.error("Could not initialize PostgreSQL:", err.message);
+    process.exit(1);
+  }
+}
+
+start();
