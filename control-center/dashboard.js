@@ -56,11 +56,7 @@ async function loadOverview() {
   clearNotice();
   $("refresh").disabled = true;
   try {
-    const params = new URLSearchParams({
-      siteUrl: $("site").value,
-      startDate: $("start-date").value,
-      endDate: $("end-date").value
-    });
+    const params = new URLSearchParams({siteUrl:$("site").value,startDate:$("start-date").value,endDate:$("end-date").value});
     const data = await request(`/dashboard/api/overview?${params}`);
     const rows = data.performance.rows || [];
     const totals = rows.reduce((a,r) => ({
@@ -88,6 +84,7 @@ async function loadOverview() {
       body.append(tr);
     }
     showDashboard();
+    if (data.ga4Error) showNotice(data.ga4Error, true);
   } catch (err) {
     if (/login required/i.test(err.message)) { loginPanel.classList.remove("hidden"); dashboard.classList.add("hidden"); }
     else showNotice(err.message + (err.message.includes("reconnect") ? " Open /auth/google to reconnect Google." : ""), true);
