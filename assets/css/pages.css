@@ -722,3 +722,15 @@
 @media(prefers-reduced-motion:reduce) {
   .service-detail { transition:none !important; }
 }
+
+
+/* Inner-page rhythm and contact refinements */
+.page-hero{padding-bottom:64px}
+.page-content{padding-top:72px;padding-bottom:72px}
+.content-grid,.contact-layout{gap:44px}
+.contact-details{gap:12px;margin-top:20px}
+.contact-detail{padding-bottom:11px}
+.contact-socials{margin-top:4px}
+.form-note{font-size:12px;line-height:1.65}
+.contact-form .form-note{color:#c5b8d6}
+@media(max-width:760px){.page-hero{padding:76px 0 48px}.page-content{padding:54px 0}.content-grid,.contact-layout{gap:28px}}
