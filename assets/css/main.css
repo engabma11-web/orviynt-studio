@@ -1647,3 +1647,10 @@ body {
 .contact-socials a:hover{transform:translateY(-3px);border-color:rgba(190,160,255,.6);background:rgba(112,40,232,.18)}
 @media(max-width:900px){.project-grid,.project-list.project-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.project-grid,.project-list.project-grid{grid-template-columns:1fr}.project-image{aspect-ratio:1.78}.tech-list span{min-width:calc(50% - 8px)}}
+
+
+/* Header language switcher: compact purple globe icon */
+.main-nav .language-link{display:inline-grid;place-items:center;width:40px;height:40px;padding:0!important;border:1px solid rgba(167,139,250,.32);border-radius:50%;color:#b99cff;background:rgba(112,40,232,.09);transition:color .2s ease,background .2s ease,border-color .2s ease,transform .2s ease,box-shadow .2s ease}
+.main-nav .language-link:hover,.main-nav .language-link:focus-visible{color:#e3d6ff;background:rgba(112,40,232,.2);border-color:rgba(185,156,255,.72);box-shadow:0 0 20px rgba(151,106,236,.2);transform:translateY(-1px)}
+.language-globe-icon{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:700px){.main-nav .language-link{width:42px;height:42px;margin:4px 0}}
