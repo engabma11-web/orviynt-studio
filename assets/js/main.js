@@ -52,7 +52,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const currentPath = window.location.pathname;
     const isArabicPage = document.documentElement.lang.toLowerCase().startsWith("ar");
     const englishPath = isArabicPage
-      ? (currentPath.replace(/^\\/ar(?=\\/|$)/, "") || "/")
+      ? (currentPath.startsWith("/ar/") ? (currentPath.slice(3) || "/") : currentPath === "/ar" ? "/" : currentPath)
       : currentPath;
     const arabicPath = isArabicPage
       ? currentPath
