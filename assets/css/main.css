@@ -1666,3 +1666,19 @@ body {
 .language-option.is-current{color:#c5adff;background:rgba(145,103,220,.1)}
 [dir="rtl"] .language-menu{right:auto;left:0}
 @media(max-width:700px){.language-switcher{align-self:flex-start}.language-menu{top:calc(100% + 5px);right:auto;left:0;min-width:160px}.main-nav .language-switcher .language-link{margin:4px 0}}
+
+
+/* Mobile polish: keep the homepage hero focused and the sticky header legible */
+@media (max-width: 767px) {
+  .site-header {
+    background: rgba(8, 8, 13, .97);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    isolation: isolate;
+  }
+
+  .hero::after {
+    display: none;
+    content: none;
+  }
+}
