@@ -1,12 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#9B63FF"/>
-      <stop offset="1" stop-color="#5120B5"/>
-    </linearGradient>
-  </defs>
-  <rect width="64" height="64" rx="16" fill="#09090D"/>
-  <path d="M32 7 54 19.5v25L32 57 10 44.5v-25L32 7Z" fill="url(#g)"/>
-  <path d="M32 18a14 14 0 1 0 14 14" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
-  <path d="M34 32h13v13" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>
+<?xml version="1.0" encoding="UTF-8"?><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 875 725"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7900F5"/><stop offset=".5" stop-color="#A12BFF"/><stop offset="1" stop-color="#D18BFF"/></linearGradient></defs><rect width="875" height="725" rx="150" fill="#08070D"/><g fill="url(#g)" fill-rule="evenodd"><path d="M197 109L197 244L199 259L205 281L215 305L237 338L262 364L286 383L362 431L368 427L415 378L443 346L416 317L410 317L395 322L362 343L306 290L289 262L283 240L284 143L444 309L547 425L655 425L650 417L623 387L608 373L479 235L480 232L488 226L506 207L529 175L528 172L419 172L358 109L353 107L200 107Z"/><path d="M270 16L273 21L306 54L305 55L306 54L315 65L318 66L344 93L529 93L549 98L571 112L585 128L595 148L598 164L598 182L596 192L588 214L578 229L563 244L548 254L534 259L534 262L583 315L596 312L626 292L639 280L659 254L671 230L681 191L682 157L678 131L671 109L663 93L652 77L634 57L615 42L578 24L541 16Z"/></g></svg>
