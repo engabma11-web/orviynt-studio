@@ -750,3 +750,45 @@
 .contact-socials a{width:42px;height:42px;border-radius:12px}
 .contact-socials a svg{display:block;width:20px;height:20px}
 .contact-socials a:focus-visible{outline:2px solid #c7afff;outline-offset:3px}
+
+
+/* Mobile contact layout: prevent the details and form from being squeezed side by side */
+@media (max-width: 767px) {
+  .contact-layout {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 32px;
+  }
+
+  .contact-layout > :first-child,
+  .contact-form {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .contact-whatsapp-cta {
+    display: flex;
+    width: 100%;
+    max-width: 100%;
+    min-height: 52px;
+    padding: 12px 16px;
+    text-align: center;
+    white-space: normal;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+
+  .contact-form {
+    padding: clamp(20px, 5vw, 26px);
+  }
+
+  .contact-form .form-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .contact-form .form-field,
+  .contact-form input,
+  .contact-form select,
+  .contact-form textarea {
+    min-width: 0;
+  }
+}
