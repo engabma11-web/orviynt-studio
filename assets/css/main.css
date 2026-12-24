@@ -1581,3 +1581,51 @@ body {
     transform: scaleX(-1);
   }
 }
+
+
+/* Original ORVIYNT brand artwork: compact stacked lockup */
+.site-header .brand {
+  width: 88px !important;
+  height: 82px !important;
+  flex: 0 0 88px;
+  overflow: visible;
+}
+.site-header .brand-logo {
+  display: block;
+  width: 86px !important;
+  height: 80px !important;
+  object-fit: contain;
+  object-position: center;
+  mix-blend-mode: screen;
+  filter: drop-shadow(0 0 12px rgba(167, 139, 250, .16));
+}
+.footer-brand .brand {
+  width: 112px !important;
+  height: 102px !important;
+}
+.footer-brand .brand-logo {
+  width: 108px !important;
+  height: 100px !important;
+  object-fit: contain;
+  object-position: center;
+  mix-blend-mode: screen;
+}
+@media (max-width: 700px) {
+  .site-header .brand {
+    width: 76px !important;
+    height: 72px !important;
+    flex-basis: 76px;
+  }
+  .site-header .brand-logo {
+    width: 74px !important;
+    height: 70px !important;
+  }
+  .footer-brand .brand {
+    width: 96px !important;
+    height: 90px !important;
+  }
+  .footer-brand .brand-logo {
+    width: 92px !important;
+    height: 88px !important;
+  }
+}
