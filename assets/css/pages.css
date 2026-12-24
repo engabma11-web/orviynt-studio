@@ -539,3 +539,9 @@
   .page-hero { padding: 78px 0 62px; }
   .page-hero h1 { letter-spacing: -1px; }
 }
+
+.contact-whatsapp-cta {
+  display: inline-flex;
+  width: fit-content;
+  margin-top: 22px;
+}

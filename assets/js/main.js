@@ -49,6 +49,15 @@ document.addEventListener("DOMContentLoaded", () => {
   const yearElement = document.getElementById("current-year");
   if (yearElement) yearElement.textContent = new Date().getFullYear();
 
+  const serviceSelect = document.getElementById("project-type");
+  const requestedService = new URLSearchParams(window.location.search).get("service");
+  if (serviceSelect && requestedService) {
+    const matchingOption = Array.from(serviceSelect.options).find((option) =>
+      option.textContent.toLowerCase().includes(requestedService.toLowerCase())
+    );
+    if (matchingOption) serviceSelect.value = matchingOption.value;
+  }
+
   const projectForm = document.getElementById("project-form");
   if (!projectForm) return;
 
