@@ -107,16 +107,4 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orviynt-studio.onrender.com/contact/"/>
   </url>
 
-  <url>
-    <loc>https://orviynt-studio.onrender.com/reviews/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://orviynt-studio.onrender.com/reviews/"/>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://orviynt-studio.onrender.com/ar/reviews/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://orviynt-studio.onrender.com/reviews/"/>
-  </url>
-  <url>
-    <loc>https://orviynt-studio.onrender.com/ar/reviews/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://orviynt-studio.onrender.com/reviews/"/>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://orviynt-studio.onrender.com/ar/reviews/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://orviynt-studio.onrender.com/reviews/"/>
-  </url>
-</urlset>
+  
