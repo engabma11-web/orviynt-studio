@@ -722,3 +722,25 @@
 @media(prefers-reduced-motion:reduce) {
   .service-detail { transition:none !important; }
 }
+
+
+/* Inner-page rhythm and contact refinements */
+.page-hero{padding-bottom:64px}
+.page-content{padding-top:72px;padding-bottom:72px}
+.content-grid,.contact-layout{gap:44px}
+.contact-details{gap:12px;margin-top:20px}
+.contact-detail{padding-bottom:11px}
+.contact-socials{margin-top:4px}
+.form-note{font-size:12px;line-height:1.65}
+.contact-form .form-note{color:#c5b8d6}
+@media(max-width:760px){.page-hero{padding:76px 0 48px}.page-content{padding:54px 0}.content-grid,.contact-layout{gap:28px}}
+
+
+/* About page process: six balanced steps instead of a long single column */
+.process-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:28px}
+.process-row{min-height:150px;display:flex;align-items:flex-start;gap:16px;padding:22px;border:1px solid rgba(206,187,255,.13);border-radius:17px;background:linear-gradient(145deg,rgba(255,255,255,.045),rgba(255,255,255,.012))}
+.process-row>span{flex:0 0 34px;width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:rgba(112,40,232,.16);color:#d3c1ff;font:700 12px "Space Grotesk",sans-serif}
+.process-row h3{margin:2px 0 8px;font:600 16px "Space Grotesk",sans-serif}
+.process-row p{color:#aaa1b7;font-size:12px;line-height:1.75}
+@media(max-width:900px){.process-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.process-list{grid-template-columns:1fr}.process-row{min-height:0}}
