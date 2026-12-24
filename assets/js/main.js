@@ -27,7 +27,7 @@ document.addEventListener("DOMContentLoaded", () => {
       );
     });
 
-    navigation.querySelectorAll("a").forEach((link) => {
+    navigation.querySelectorAll("a:not(.language-link)").forEach((link) => {
       link.addEventListener("click", closeMenu);
     });
 
@@ -43,6 +43,81 @@ document.addEventListener("DOMContentLoaded", () => {
 
     window.addEventListener("resize", () => {
       if (window.matchMedia("(min-width: 701px)").matches) closeMenu();
+    });
+  }
+
+  // Language selector: add new locales to this list when translations are ready.
+  const languageLink = document.querySelector(".language-link");
+  if (languageLink) {
+    const currentPath = window.location.pathname;
+    const isArabicPage = document.documentElement.lang.toLowerCase().startsWith("ar");
+    const englishPath = isArabicPage
+      ? (currentPath.startsWith("/ar/") ? (currentPath.slice(3) || "/") : currentPath === "/ar" ? "/" : currentPath)
+      : currentPath;
+    const arabicPath = isArabicPage
+      ? currentPath
+      : (currentPath === "/" ? "/ar/" : `/ar${currentPath}`);
+
+    const languages = [
+      { code: "en", label: "English", href: englishPath },
+      { code: "ar", label: "العربية", href: arabicPath }
+    ];
+
+    const switcher = document.createElement("div");
+    switcher.className = "language-switcher";
+    languageLink.parentNode.insertBefore(switcher, languageLink);
+    switcher.appendChild(languageLink);
+    languageLink.setAttribute("role", "button");
+    languageLink.setAttribute("aria-haspopup", "menu");
+    languageLink.setAttribute("aria-expanded", "false");
+    languageLink.setAttribute("aria-label", isArabicPage ? "اختيار اللغة" : "Choose language");
+    languageLink.setAttribute("title", isArabicPage ? "اختيار اللغة" : "Choose language");
+
+    const languageMenu = document.createElement("div");
+    languageMenu.className = "language-menu";
+    languageMenu.setAttribute("role", "menu");
+    languageMenu.hidden = true;
+
+    languages.forEach((language) => {
+      const option = document.createElement("a");
+      option.className = "language-option";
+      option.href = language.href;
+      option.lang = language.code;
+      option.dir = language.code === "ar" ? "rtl" : "ltr";
+      option.textContent = language.label;
+      option.setAttribute("role", "menuitem");
+      if (language.code === (isArabicPage ? "ar" : "en")) {
+        option.classList.add("is-current");
+        option.setAttribute("aria-current", "true");
+      }
+      languageMenu.appendChild(option);
+    });
+    switcher.appendChild(languageMenu);
+
+    const closeLanguageMenu = () => {
+      languageMenu.hidden = true;
+      languageLink.setAttribute("aria-expanded", "false");
+      switcher.classList.remove("is-open");
+    };
+
+    languageLink.addEventListener("click", (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      const willOpen = languageMenu.hidden;
+      languageMenu.hidden = !willOpen;
+      languageLink.setAttribute("aria-expanded", String(willOpen));
+      switcher.classList.toggle("is-open", willOpen);
+    });
+
+    languageMenu.addEventListener("click", (event) => event.stopPropagation());
+    languageMenu.querySelectorAll("a").forEach((option) => {
+      option.addEventListener("click", closeLanguageMenu);
+    });
+    document.addEventListener("click", (event) => {
+      if (!switcher.contains(event.target)) closeLanguageMenu();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") closeLanguageMenu();
     });
   }
 

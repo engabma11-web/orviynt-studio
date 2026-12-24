@@ -1654,3 +1654,15 @@ body {
 .main-nav .language-link:hover,.main-nav .language-link:focus-visible{color:#e3d6ff;background:rgba(112,40,232,.2);border-color:rgba(185,156,255,.72);box-shadow:0 0 20px rgba(151,106,236,.2);transform:translateY(-1px)}
 .language-globe-icon{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:700px){.main-nav .language-link{width:42px;height:42px;margin:4px 0}}
+
+
+/* Accessible language dropdown opened from the globe control */
+.language-switcher{position:relative;display:inline-flex;align-items:center}
+.main-nav .language-switcher .language-link{cursor:pointer}
+.language-menu{position:absolute;z-index:1300;top:calc(100% + 10px);right:0;min-width:150px;padding:7px;border:1px solid rgba(185,156,255,.24);border-radius:13px;background:rgba(17,14,25,.98);box-shadow:0 14px 38px rgba(0,0,0,.38);backdrop-filter:blur(18px)}
+.language-menu[hidden]{display:none}
+.language-option{display:flex;align-items:center;min-height:40px;padding:9px 12px;border-radius:8px;color:#d9d0e8;font-size:13px;font-weight:600;white-space:nowrap;transition:background .18s ease,color .18s ease}
+.language-option:hover,.language-option:focus-visible{background:rgba(145,103,220,.18);color:#fff}
+.language-option.is-current{color:#c5adff;background:rgba(145,103,220,.1)}
+[dir="rtl"] .language-menu{right:auto;left:0}
+@media(max-width:700px){.language-switcher{align-self:flex-start}.language-menu{top:calc(100% + 5px);right:auto;left:0;min-width:160px}.main-nav .language-switcher .language-link{margin:4px 0}}
